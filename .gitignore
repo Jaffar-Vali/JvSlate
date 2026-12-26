@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Windows & VS Code
+Thumbs.db
+.vscode/
+.env
