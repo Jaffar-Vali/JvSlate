@@ -28,13 +28,15 @@
     },
     "plugins": [
       "expo-sharing",
-      "expo-build-properties",
-      {
+      [
+        "expo-build-properties",
+        {
           "android": {
             "enableMinifyInReleaseBuilds": false,
             "enableShrinkResourcesInReleaseBuilds": false
           }
         }
+      ]
     ],
     "extra": {
       "eas": {
