@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { StyleSheet, SafeAreaView, StatusBar } from 'react-native';
-import { Audio } from 'expo-av';
 
 import { THEMES, THEME_ORDER } from './src/constants/themes';
 import { ALPHABET, NUMBERS, LINES } from './src/constants/tracePaths';
@@ -23,60 +22,16 @@ export default function App() {
   const [itemIndex, setItemIndex] = useState(0);
   const [teachMode, setTeachMode] = useState('off');
 
-  // Bounded in-memory session cache (reset on every mode switch)
   const [sessionProgress, setSessionProgress] = useState({});
   const [childName, setChildName] = useState('');
   const [shareVisible, setShareVisible] = useState(false);
   const [boardSize, setBoardSize] = useState({ width: 320, height: 420 });
 
-  const chalkSound = useRef(null);
-  const pencilSound = useRef(null);
-  const isPlayingSound = useRef(false);
-
   useEffect(() => {
-    async function loadSounds() {
-      try {
-        // UNCOMMENT AFTER ADDING MP3 FILES TO assets/sounds/
-        /*
-        const chalk = await Audio.Sound.createAsync(
-          require('./assets/sounds/chalk.mp3'),
-          { isLooping: true }
-        );
-        const pencil = await Audio.Sound.createAsync(
-          require('./assets/sounds/pencil.mp3'),
-          { isLooping: true }
-        );
-        chalkSound.current = chalk.sound;
-        pencilSound.current = pencil.sound;
-        */
-      } catch (e) {
-        console.log('Sound load skipped:', e);
-      }
-    }
-    loadSounds();
-
     return () => {
-      if (chalkSound.current) chalkSound.current.unloadAsync();
-      if (pencilSound.current) pencilSound.current.unloadAsync();
+      stopTeacherVoice();
     };
   }, []);
-
-  const startSound = async () => {
-    if (isPlayingSound.current) return;
-    const activeSound =
-      theme.soundType === 'chalk' ? chalkSound.current : pencilSound.current;
-    if (activeSound) {
-      isPlayingSound.current = true;
-      await activeSound.playAsync();
-    }
-  };
-
-  const stopSound = async () => {
-    if (!isPlayingSound.current) return;
-    isPlayingSound.current = false;
-    if (chalkSound.current) await chalkSound.current.pauseAsync();
-    if (pencilSound.current) await pencilSound.current.pauseAsync();
-  };
 
   const activeList =
     screen === 'lines' ? LINES : screen === 'abc' ? ALPHABET : NUMBERS;
@@ -123,7 +78,7 @@ export default function App() {
     stopTeacherVoice();
     setTeachMode('off');
     setPaths([]);
-    setSessionProgress({}); // Reset session memory on mode switch
+    setSessionProgress({});
     setItemIndex(0);
     setScreen(targetScreen);
   };
@@ -185,8 +140,8 @@ export default function App() {
         selectedColor={selectedColor}
         strokeWidth={strokeWidth}
         onStrokeComplete={handleStrokeComplete}
-        onStrokeStart={startSound}
-        onStrokeEnd={stopSound}
+        onStrokeStart={() => {}}
+        onStrokeEnd={() => {}}
         teachMode={teachMode}
         onAutoClear={clearBoard}
         onBoardResize={setBoardSize}

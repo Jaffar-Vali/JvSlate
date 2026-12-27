@@ -1,7 +1,8 @@
 import * as Speech from 'expo-speech';
-import { Audio } from 'expo-av';
+import { createAudioPlayer } from 'expo-audio';
 
-let currentSound = null;
+let currentPlayer = null;
+let currentSub = null;
 let speechToken = 0;
 
 // Uncomment each entry as you drop the MP3 into assets/sounds/voice/
@@ -11,14 +12,14 @@ const VOICE_CLIPS = {
   midway_1: require('../../assets/sounds/voice/midway_1.mp3'),
   midway_2: require('../../assets/sounds/voice/midway_2.mp3'),
   midway_3: require('../../assets/sounds/voice/midway_3.mp3'),
-  oops_retry: require('../../assets/sounds/voice/oops_retry.mp3'),
+  // oops_retry: require('../../assets/sounds/voice/oops_retry.mp3'),
 
   // Stroke-by-Stroke Line Instructions (Used across ABC & 123!)
-  draw_standing: require('../../assets/sounds/voice/draw_standing.mp3'),
-  draw_sleeping: require('../../assets/sounds/voice/draw_sleeping.mp3'),
-  draw_right_slant: require('../../assets/sounds/voice/draw_right_slant.mp3'),
-  draw_left_slant: require('../../assets/sounds/voice/draw_left_slant.mp3'),
-  draw_curve: require('../../assets/sounds/voice/draw_curve.mp3'),
+  // draw_standing: require('../../assets/sounds/voice/draw_standing.mp3'),
+  // draw_sleeping: require('../../assets/sounds/voice/draw_sleeping.mp3'),
+  // draw_right_slant: require('../../assets/sounds/voice/draw_right_slant.mp3'),
+  // draw_left_slant: require('../../assets/sounds/voice/draw_left_slant.mp3'),
+  // draw_curve: require('../../assets/sounds/voice/draw_curve.mp3'),
 
   // Random Completion Cheers
   cheer_1: require('../../assets/sounds/voice/cheer_1.mp3'),
@@ -27,14 +28,14 @@ const VOICE_CLIPS = {
   cheer_4: require('../../assets/sounds/voice/cheer_4.mp3'),
 
   // Lines
-  Standing: require('../../assets/sounds/voice/line_standing.mp3'),
-  Sleeping: require('../../assets/sounds/voice/line_sleeping.mp3'),
-  'Right Slant': require('../../assets/sounds/voice/line_right_slant.mp3'),
-  'Left Slant': require('../../assets/sounds/voice/line_left_slant.mp3'),
-  'Right Curve': require('../../assets/sounds/voice/line_right_curve.mp3'),
-  'Left Curve': require('../../assets/sounds/voice/line_left_curve.mp3'),
-  'Up Curve': require('../../assets/sounds/voice/line_up_curve.mp3'),
-  'Down Curve': require('../../assets/sounds/voice/line_down_curve.mp3'),
+  // Standing: require('../../assets/sounds/voice/line_standing.mp3'),
+  // Sleeping: require('../../assets/sounds/voice/line_sleeping.mp3'),
+  // 'Right Slant': require('../../assets/sounds/voice/line_right_slant.mp3'),
+  // 'Left Slant': require('../../assets/sounds/voice/line_left_slant.mp3'),
+  // 'Right Curve': require('../../assets/sounds/voice/line_right_curve.mp3'),
+  // 'Left Curve': require('../../assets/sounds/voice/line_left_curve.mp3'),
+  // 'Up Curve': require('../../assets/sounds/voice/line_up_curve.mp3'),
+  // 'Down Curve': require('../../assets/sounds/voice/line_down_curve.mp3'),
 
   // Numbers 0-9
   // '0': require('../../assets/sounds/voice/num_0.mp3'),
@@ -80,21 +81,31 @@ const VOICE_CLIPS = {
 const MIDWAY_KEYS = ['midway_1', 'midway_2', 'midway_3'];
 const CHEER_KEYS = ['cheer_1', 'cheer_2', 'cheer_3', 'cheer_4'];
 
-export async function stopTeacherVoice() {
-  speechToken += 1;
-  Speech.stop();
-  const soundToStop = currentSound;
-  currentSound = null;
-  if (soundToStop) {
+function cleanupPlayer() {
+  if (currentSub) {
     try {
-      await soundToStop.stopAsync();
-      await soundToStop.unloadAsync();
+      currentSub.remove();
+    } catch {}
+    currentSub = null;
+  }
+  if (currentPlayer) {
+    const p = currentPlayer;
+    currentPlayer = null;
+    try {
+      p.pause();
+      p.remove();
     } catch {}
   }
 }
 
+export function stopTeacherVoice() {
+  speechToken += 1;
+  Speech.stop();
+  cleanupPlayer();
+}
+
 function playClip(clipKey) {
-  return new Promise(async (resolve) => {
+  return new Promise((resolve) => {
     const asset = VOICE_CLIPS[clipKey];
     if (!asset) {
       resolve(true);
@@ -103,42 +114,28 @@ function playClip(clipKey) {
 
     const myToken = ++speechToken;
     Speech.stop();
-    if (currentSound) {
-      const oldSound = currentSound;
-      currentSound = null;
-      try {
-        await oldSound.stopAsync();
-        await oldSound.unloadAsync();
-      } catch {}
-    }
-
-    // If user navigated away while unloading old sound, abort immediately
-    if (myToken !== speechToken) {
-      resolve(false);
-      return;
-    }
+    cleanupPlayer();
 
     try {
-      const { sound } = await Audio.Sound.createAsync(asset);
-
-      // Critical guard: if user switched screen while loading, unload and never play!
+      const player = createAudioPlayer(asset);
       if (myToken !== speechToken) {
-        await sound.unloadAsync();
+        player.remove();
         resolve(false);
         return;
       }
 
-      currentSound = sound;
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (status.didJustFinish || status.isLoaded === false) {
-          sound.unloadAsync().catch(() => {});
-          if (currentSound === sound) currentSound = null;
+      currentPlayer = player;
+      currentSub = player.addListener('playbackStatusUpdate', (status) => {
+        if (status.didJustFinish) {
+          cleanupPlayer();
           resolve(myToken === speechToken);
         }
       });
-      await sound.playAsync();
+
+      player.play();
     } catch (e) {
       console.log('Audio clip play failed:', e);
+      cleanupPlayer();
       resolve(false);
     }
   });
@@ -193,8 +190,4 @@ export async function speakCelebration() {
 
 export async function speakCorrection() {
   await playClip('oops_retry');
-}
-
-export async function loadClapSound() {
-  return null;
 }
