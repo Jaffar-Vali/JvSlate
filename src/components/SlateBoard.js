@@ -16,6 +16,7 @@ export default function SlateBoard({
   onStrokeEnd,
   teachMode,
   onAutoClear,
+  onBoardResize,
 }) {
   const [boardSize, setBoardSize] = useState({ width: 320, height: 420 });
   const [currentPath, setCurrentPath] = useState('');
@@ -137,6 +138,7 @@ export default function SlateBoard({
         onLayout={(e) => {
           const { width, height } = e.nativeEvent.layout;
           setBoardSize({ width, height });
+          if (onBoardResize) onBoardResize({ width, height });
         }}
         style={[
           styles.innerBoard,

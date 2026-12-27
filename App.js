@@ -10,6 +10,7 @@ import SlateBoard from './src/components/SlateBoard';
 import PracticeControls from './src/components/PracticeControls';
 import BottomToolbar from './src/components/BottomToolbar';
 import BrandFooter from './src/components/BrandFooter';
+import ShareStatusModal from './src/components/ShareStatusModal';
 
 export default function App() {
   const [screen, setScreen] = useState('home');
@@ -21,6 +22,12 @@ export default function App() {
   const [paths, setPaths] = useState([]);
   const [itemIndex, setItemIndex] = useState(0);
   const [teachMode, setTeachMode] = useState('off');
+
+  // Bounded in-memory session cache (reset on every mode switch)
+  const [sessionProgress, setSessionProgress] = useState({});
+  const [childName, setChildName] = useState('');
+  const [shareVisible, setShareVisible] = useState(false);
+  const [boardSize, setBoardSize] = useState({ width: 320, height: 420 });
 
   const chalkSound = useRef(null);
   const pencilSound = useRef(null);
@@ -71,26 +78,52 @@ export default function App() {
     if (pencilSound.current) await pencilSound.current.pauseAsync();
   };
 
+  const activeList =
+    screen === 'lines' ? LINES : screen === 'abc' ? ALPHABET : NUMBERS;
+  const currentChar = activeList[itemIndex];
+
+  const syncSessionStrokes = (nextPaths) => {
+    if (screen === 'home') return;
+    setSessionProgress((prev) => ({
+      ...prev,
+      [currentChar]: nextPaths,
+    }));
+  };
+
   const clearBoard = (keepCount = 0) => {
     if (typeof keepCount === 'number' && keepCount > 0) {
-      setPaths((prev) => prev.slice(0, keepCount));
+      setPaths((prev) => {
+        const sliced = prev.slice(0, keepCount);
+        syncSessionStrokes(sliced);
+        return sliced;
+      });
     } else {
       setPaths([]);
+      syncSessionStrokes([]);
     }
   };
 
   const handleUndo = () => {
-    setPaths((prev) => prev.slice(0, -1));
+    setPaths((prev) => {
+      const sliced = prev.slice(0, -1);
+      syncSessionStrokes(sliced);
+      return sliced;
+    });
   };
 
   const handleStrokeComplete = (newStroke) => {
-    setPaths((prev) => [...prev, newStroke]);
+    setPaths((prev) => {
+      const updated = [...prev, newStroke];
+      syncSessionStrokes(updated);
+      return updated;
+    });
   };
 
   const navigateTo = (targetScreen) => {
     stopTeacherVoice();
     setTeachMode('off');
-    clearBoard(0);
+    setPaths([]);
+    setSessionProgress({}); // Reset session memory on mode switch
     setItemIndex(0);
     setScreen(targetScreen);
   };
@@ -103,22 +136,22 @@ export default function App() {
     clearBoard(0);
   };
 
-  const activeList =
-    screen === 'lines' ? LINES : screen === 'abc' ? ALPHABET : NUMBERS;
-  const currentChar = activeList[itemIndex];
-
   const handleNext = () => {
     if (itemIndex >= activeList.length - 1) return;
     stopTeacherVoice();
-    clearBoard(0);
-    setItemIndex((prev) => (prev + 1) % activeList.length);
+    const nextIdx = itemIndex + 1;
+    const nextChar = activeList[nextIdx];
+    setItemIndex(nextIdx);
+    setPaths(sessionProgress[nextChar] || []);
   };
 
   const handlePrev = () => {
     if (itemIndex <= 0) return;
     stopTeacherVoice();
-    clearBoard(0);
-    setItemIndex((prev) => (prev - 1 + activeList.length) % activeList.length);
+    const prevIdx = itemIndex - 1;
+    const prevChar = activeList[prevIdx];
+    setItemIndex(prevIdx);
+    setPaths(sessionProgress[prevChar] || []);
   };
 
   return (
@@ -156,6 +189,7 @@ export default function App() {
         onStrokeEnd={stopSound}
         teachMode={teachMode}
         onAutoClear={clearBoard}
+        onBoardResize={setBoardSize}
       />
 
       {screen !== 'home' && (
@@ -177,10 +211,25 @@ export default function App() {
         onUndo={handleUndo}
         canUndo={paths.length > 0}
         onClear={() => clearBoard(0)}
+        onOpenShare={() => setShareVisible(true)}
         theme={theme}
       />
 
       <BrandFooter theme={theme} />
+
+      <ShareStatusModal
+        visible={shareVisible}
+        onClose={() => setShareVisible(false)}
+        childName={childName}
+        onChangeChildName={setChildName}
+        screen={screen}
+        currentChar={currentChar}
+        currentPaths={paths}
+        sessionProgress={sessionProgress}
+        activeList={activeList}
+        boardSize={boardSize}
+        theme={theme}
+      />
     </SafeAreaView>
   );
 }

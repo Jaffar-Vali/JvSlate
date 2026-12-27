@@ -10,6 +10,7 @@ export default function BottomToolbar({
   onUndo,
   canUndo,
   onClear,
+  onOpenShare,
   theme,
 }) {
   return (
@@ -39,7 +40,7 @@ export default function BottomToolbar({
           activeOpacity={0.8}
         >
           <Text style={[styles.actionText, { color: theme.btnText }]}>
-            Size: {strokeWidth === 6 ? 'Thin' : 'Thick'}
+            {strokeWidth === 6 ? 'Thin' : 'Thick'}
           </Text>
         </TouchableOpacity>
 
@@ -64,6 +65,16 @@ export default function BottomToolbar({
         >
           <Text style={[styles.actionText, { color: theme.btnText }]}>
             Erase
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionBtn, { backgroundColor: theme.btnBg }]}
+          onPress={onOpenShare}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.actionText, { color: theme.btnText }]}>
+            Share
           </Text>
         </TouchableOpacity>
       </View>
@@ -99,7 +110,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   actionBtn: {
     flex: 1,
@@ -110,6 +121,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 14,
   },
 });
