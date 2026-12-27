@@ -9,11 +9,18 @@ export default function PracticeControls({
   onNext,
   theme,
 }) {
+  const isFirst = currentIndex === 0;
+  const isLast = currentIndex === totalCount - 1;
+
   return (
     <View style={[styles.bar, { backgroundColor: theme.cardBg }]}>
       <TouchableOpacity
-        style={[styles.navBtn, { backgroundColor: theme.btnBg }]}
+        style={[
+          styles.navBtn,
+          { backgroundColor: theme.btnBg, opacity: isFirst ? 0.4 : 1 },
+        ]}
         onPress={onPrev}
+        disabled={isFirst}
         activeOpacity={0.8}
       >
         <Text style={[styles.navBtnText, { color: theme.btnText }]}>Prev</Text>
@@ -29,8 +36,12 @@ export default function PracticeControls({
       </View>
 
       <TouchableOpacity
-        style={[styles.navBtn, { backgroundColor: theme.btnBg }]}
+        style={[
+          styles.navBtn,
+          { backgroundColor: theme.btnBg, opacity: isLast ? 0.4 : 1 },
+        ]}
         onPress={onNext}
+        disabled={isLast}
         activeOpacity={0.8}
       >
         <Text style={[styles.navBtnText, { color: theme.btnText }]}>Next</Text>

@@ -108,12 +108,14 @@ export default function App() {
   const currentChar = activeList[itemIndex];
 
   const handleNext = () => {
+    if (itemIndex >= activeList.length - 1) return;
     stopTeacherVoice();
     clearBoard(0);
     setItemIndex((prev) => (prev + 1) % activeList.length);
   };
 
   const handlePrev = () => {
+    if (itemIndex <= 0) return;
     stopTeacherVoice();
     clearBoard(0);
     setItemIndex((prev) => (prev - 1 + activeList.length) % activeList.length);
