@@ -8,6 +8,14 @@ export default function TopNavBar({ screen, onNavigate, theme, onCycleTheme }) {
         <View style={styles.modeGroup}>
           <TouchableOpacity
             style={[styles.btn, { backgroundColor: theme.btnBg }]}
+            onPress={() => onNavigate('lines')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.btnText, { color: theme.btnText }]}>Lines</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.btn, { backgroundColor: theme.btnBg }]}
             onPress={() => onNavigate('abc')}
             activeOpacity={0.8}
           >
@@ -54,16 +62,16 @@ const styles = StyleSheet.create({
   },
   modeGroup: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   btn: {
     paddingVertical: 10,
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
     borderRadius: 10,
   },
   btnText: {
     fontWeight: '700',
     fontSize: 15,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
 });

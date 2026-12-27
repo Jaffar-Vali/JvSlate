@@ -3,7 +3,7 @@ import { StyleSheet, SafeAreaView, StatusBar } from 'react-native';
 import { Audio } from 'expo-av';
 
 import { THEMES, THEME_ORDER } from './src/constants/themes';
-import { ALPHABET, NUMBERS } from './src/constants/tracePaths';
+import { ALPHABET, NUMBERS, LINES } from './src/constants/tracePaths';
 import TopNavBar from './src/components/TopNavBar';
 import SlateBoard from './src/components/SlateBoard';
 import PracticeControls from './src/components/PracticeControls';
@@ -95,7 +95,8 @@ export default function App() {
     clearBoard();
   };
 
-  const activeList = screen === 'abc' ? ALPHABET : NUMBERS;
+  const activeList =
+    screen === 'lines' ? LINES : screen === 'abc' ? ALPHABET : NUMBERS;
   const currentChar = activeList[itemIndex];
 
   const handleNext = () => {

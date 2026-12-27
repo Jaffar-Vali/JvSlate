@@ -1,7 +1,28 @@
 export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 export const NUMBERS = '0123456789'.split('');
+export const LINES = [
+  'Standing',
+  'Sleeping',
+  'Right Slant',
+  'Left Slant',
+  'Right Curve',
+  'Left Curve',
+  'Up Curve',
+  'Down Curve',
+];
 
 export const TRACE_PATHS = {
+  // Pre-writing Lines
+  Standing: 'M 100 25 L 100 175',
+  Sleeping: 'M 25 100 L 175 100',
+  'Right Slant': 'M 150 25 L 50 175',
+  'Left Slant': 'M 50 25 L 150 175',
+  'Right Curve': 'M 65 25 C 155 25 155 175 65 175',
+  'Left Curve': 'M 135 25 C 45 25 45 175 135 175',
+  'Up Curve': 'M 25 65 C 25 155 175 155 175 65',
+  'Down Curve': 'M 25 135 C 25 45 175 45 175 135',
+
+  // Letters A-Z
   A: 'M 35 175 L 100 25 L 165 175 M 60 120 L 140 120',
   B: 'M 50 25 L 50 175 M 50 25 L 115 25 C 150 25 150 95 115 95 L 50 95 M 50 95 L 125 95 C 160 95 160 175 125 175 L 50 175',
   C: 'M 155 55 C 130 20 50 20 50 100 C 50 180 130 180 155 145',
@@ -28,6 +49,8 @@ export const TRACE_PATHS = {
   X: 'M 45 25 L 155 175 M 155 25 L 45 175',
   Y: 'M 45 25 L 100 100 L 155 25 M 100 100 L 100 175',
   Z: 'M 45 25 L 155 25 L 45 175 L 155 175',
+
+  // Numbers 0-9
   0: 'M 100 25 C 45 25 45 175 100 175 C 155 175 155 25 100 25',
   1: 'M 65 55 L 105 25 L 105 175 M 60 175 L 150 175',
   2: 'M 55 65 C 55 20 145 20 145 65 C 145 105 55 135 55 175 L 150 175',
