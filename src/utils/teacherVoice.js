@@ -12,14 +12,14 @@ const VOICE_CLIPS = {
   midway_1: require('../../assets/sounds/voice/midway_1.mp3'),
   midway_2: require('../../assets/sounds/voice/midway_2.mp3'),
   midway_3: require('../../assets/sounds/voice/midway_3.mp3'),
-  // oops_retry: require('../../assets/sounds/voice/oops_retry.mp3'),
+  oops_retry: require('../../assets/sounds/voice/oops_retry.mp3'),
 
   // Stroke-by-Stroke Line Instructions (Used across ABC & 123!)
-  // draw_standing: require('../../assets/sounds/voice/draw_standing.mp3'),
-  // draw_sleeping: require('../../assets/sounds/voice/draw_sleeping.mp3'),
-  // draw_right_slant: require('../../assets/sounds/voice/draw_right_slant.mp3'),
-  // draw_left_slant: require('../../assets/sounds/voice/draw_left_slant.mp3'),
-  // draw_curve: require('../../assets/sounds/voice/draw_curve.mp3'),
+  draw_standing: require('../../assets/sounds/voice/draw_standing.mp3'),
+  draw_sleeping: require('../../assets/sounds/voice/draw_sleeping.mp3'),
+  draw_right_slant: require('../../assets/sounds/voice/draw_right_slant.mp3'),
+  draw_left_slant: require('../../assets/sounds/voice/draw_left_slant.mp3'),
+  draw_curve: require('../../assets/sounds/voice/draw_curve.mp3'),
 
   // Random Completion Cheers
   cheer_1: require('../../assets/sounds/voice/cheer_1.mp3'),
@@ -28,14 +28,14 @@ const VOICE_CLIPS = {
   cheer_4: require('../../assets/sounds/voice/cheer_4.mp3'),
 
   // Lines
-  // Standing: require('../../assets/sounds/voice/line_standing.mp3'),
-  // Sleeping: require('../../assets/sounds/voice/line_sleeping.mp3'),
-  // 'Right Slant': require('../../assets/sounds/voice/line_right_slant.mp3'),
-  // 'Left Slant': require('../../assets/sounds/voice/line_left_slant.mp3'),
-  // 'Right Curve': require('../../assets/sounds/voice/line_right_curve.mp3'),
-  // 'Left Curve': require('../../assets/sounds/voice/line_left_curve.mp3'),
-  // 'Up Curve': require('../../assets/sounds/voice/line_up_curve.mp3'),
-  // 'Down Curve': require('../../assets/sounds/voice/line_down_curve.mp3'),
+  Standing: require('../../assets/sounds/voice/line_standing.mp3'),
+  Sleeping: require('../../assets/sounds/voice/line_sleeping.mp3'),
+  'Right Slant': require('../../assets/sounds/voice/line_right_slant.mp3'),
+  'Left Slant': require('../../assets/sounds/voice/line_left_slant.mp3'),
+  'Right Curve': require('../../assets/sounds/voice/line_right_curve.mp3'),
+  'Left Curve': require('../../assets/sounds/voice/line_left_curve.mp3'),
+  'Up Curve': require('../../assets/sounds/voice/line_up_curve.mp3'),
+  'Down Curve': require('../../assets/sounds/voice/line_down_curve.mp3'),
 
   // Numbers 0-9
   // '0': require('../../assets/sounds/voice/num_0.mp3'),
