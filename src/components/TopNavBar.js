@@ -6,8 +6,8 @@ export default function TopNavBar({
   onNavigate,
   theme,
   onCycleTheme,
-  isTeaching,
-  onToggleTeach,
+  teachMode, // 'off' | 'normal' | 'strict'
+  onSelectTeachMode,
 }) {
   return (
     <View style={styles.topBar}>
@@ -47,21 +47,37 @@ export default function TopNavBar({
             <Text style={[styles.btnText, { color: theme.btnText }]}>Home</Text>
           </TouchableOpacity>
 
-          {screen === 'lines' && (
-            <TouchableOpacity
-              style={[
-                styles.btn,
-                { backgroundColor: theme.btnBg },
-                isTeaching && styles.activeTeachBtn,
-              ]}
-              onPress={onToggleTeach}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.btnText, { color: theme.btnText }]}>
-                {isTeaching ? 'Stop Teach' : 'Teach'}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            style={[
+              styles.btn,
+              { backgroundColor: theme.btnBg },
+              teachMode === 'normal' && styles.activeTeachBtn,
+            ]}
+            onPress={() =>
+              onSelectTeachMode(teachMode === 'normal' ? 'off' : 'normal')
+            }
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.btnText, { color: theme.btnText }]}>
+              {teachMode === 'normal' ? 'Stop' : 'Teach'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.btn,
+              { backgroundColor: theme.btnBg },
+              teachMode === 'strict' && styles.activeTeachBtn,
+            ]}
+            onPress={() =>
+              onSelectTeachMode(teachMode === 'strict' ? 'off' : 'strict')
+            }
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.btnText, { color: theme.btnText }]}>
+              {teachMode === 'strict' ? 'Stop' : 'Strict Teach'}
+            </Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -87,11 +103,11 @@ const styles = StyleSheet.create({
   },
   modeGroup: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
   btn: {
     paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 11,
     borderRadius: 10,
   },
   activeTeachBtn: {
@@ -100,7 +116,7 @@ const styles = StyleSheet.create({
   },
   btnText: {
     fontWeight: '700',
-    fontSize: 15,
-    letterSpacing: 0.4,
+    fontSize: 14,
+    letterSpacing: 0.3,
   },
 });

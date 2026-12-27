@@ -14,7 +14,8 @@ export default function SlateBoard({
   onStrokeComplete,
   onStrokeStart,
   onStrokeEnd,
-  isTeaching,
+  teachMode,
+  onAutoClear,
 }) {
   const [boardSize, setBoardSize] = useState({ width: 320, height: 420 });
   const [currentPath, setCurrentPath] = useState('');
@@ -22,12 +23,23 @@ export default function SlateBoard({
   const activePathRef = useRef('');
   const isDrawingRef = useRef(false);
 
+  const handleAutoClearWithAbort = (keepCount = 0) => {
+    isDrawingRef.current = false;
+    activePathRef.current = '';
+    setCurrentPath('');
+    onStrokeEnd();
+    if (onAutoClear) {
+      onAutoClear(keepCount);
+    }
+  };
+
   const guide = useTeachGuide({
-    isTeaching,
+    teachMode,
     screen,
     currentChar,
     boardSize,
     pathsCount: paths.length,
+    onAutoClear: handleAutoClearWithAbort,
   });
 
   const latestRef = useRef({
@@ -59,6 +71,7 @@ export default function SlateBoard({
   const extendStroke = (x, y) => {
     if (!isDrawingRef.current || !activePathRef.current) return;
     latestRef.current.guide.onUserDrawMove(x, y);
+    if (!isDrawingRef.current) return;
     const nextPath = `${activePathRef.current} L ${x.toFixed(1)} ${y.toFixed(1)}`;
     activePathRef.current = nextPath;
     setCurrentPath(nextPath);
@@ -138,7 +151,7 @@ export default function SlateBoard({
               screen={screen}
               currentChar={currentChar}
               theme={theme}
-              isTeaching={isTeaching}
+              isTeaching={teachMode !== 'off'}
               guide={guide}
             />
 

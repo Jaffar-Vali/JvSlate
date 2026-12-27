@@ -1,9 +1,5 @@
-// Reusable Path Sampling & Kid-Friendly Progress Projection Engine
+// Reusable Path Sampling, Stroke Classification & Progress Projection Engine
 
-/**
- * Parses an SVG path string (supporting M, L, C commands) into strokes,
- * where each stroke is an array of evenly spaced { x, y } waypoints.
- */
 export function sampleSvgPath(d, samplesPerSegment = 25) {
   if (!d) return [];
 
@@ -79,19 +75,58 @@ export function sampleSvgPath(d, samplesPerSegment = 25) {
 }
 
 /**
- * Given a user's normalized point { x, y } in 200x200 guide space,
- * returns the updated waypoint index along `waypoints` if the user is
- * within `tolerance` units and moving forward smoothly.
+ * Automatically classifies any stroke's waypoints into pre-writing vocabulary:
+ * 'draw_standing' | 'draw_sleeping' | 'draw_right_slant' | 'draw_left_slant' | 'draw_curve'
  */
+export function classifyStrokeType(waypoints) {
+  if (!waypoints || waypoints.length < 2) return 'draw_standing';
+
+  const start = waypoints[0];
+  const end = waypoints[waypoints.length - 1];
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const chordLen = Math.hypot(dx, dy);
+
+  // If start and end are identical (closed loop like 'O' or '0'), it's a curve
+  if (chordLen < 15) return 'draw_curve';
+
+  // Measure maximum perpendicular deviation from the straight chord
+  let maxDeviation = 0;
+  for (let i = 1; i < waypoints.length - 1; i++) {
+    const pt = waypoints[i];
+    const cross = Math.abs((pt.x - start.x) * dy - (pt.y - start.y) * dx);
+    const dist = cross / chordLen;
+    if (dist > maxDeviation) maxDeviation = dist;
+  }
+
+  // Significant bend away from straight line -> Curved line
+  if (maxDeviation > 16) {
+    return 'draw_curve';
+  }
+
+  // Straight line classification by angle
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  if (absDx < 18 && absDy >= absDx) {
+    return 'draw_standing';
+  }
+  if (absDy < 18 && absDx > absDy) {
+    return 'draw_sleeping';
+  }
+
+  // Diagonal slant (matching Lines mode: top-right to bottom-left = Right Slant)
+  return dx < 0 ? 'draw_right_slant' : 'draw_left_slant';
+}
+
 export function projectUserProgress(
   point,
   waypoints,
   currentIndex,
-  tolerance = 34
+  tolerance = 70
 ) {
   if (!waypoints || waypoints.length === 0) return currentIndex;
 
-  // Search forward within a window so the child can't accidentally jump across intersections
   const maxLookahead = Math.min(waypoints.length - 1, currentIndex + 18);
   let bestIndex = currentIndex;
   let minDistSq = tolerance * tolerance;
@@ -110,9 +145,40 @@ export function projectUserProgress(
   return bestIndex;
 }
 
-/**
- * Converts a slice of { x, y } waypoints into an SVG path string.
- */
+export function evaluateStrictPoint(
+  point,
+  waypoints,
+  currentIndex,
+  driftTolerance = 28
+) {
+  if (!waypoints || waypoints.length === 0) {
+    return { onTrack: false, nextIndex: currentIndex };
+  }
+
+  const startSearch = Math.max(0, currentIndex - 6);
+  const endSearch = Math.min(waypoints.length - 1, currentIndex + 16);
+  let minDistSq = Infinity;
+  let bestForwardIdx = currentIndex;
+
+  for (let idx = startSearch; idx <= endSearch; idx++) {
+    const dx = point.x - waypoints[idx].x;
+    const dy = point.y - waypoints[idx].y;
+    const distSq = dx * dx + dy * dy;
+
+    if (distSq < minDistSq) {
+      minDistSq = distSq;
+    }
+    if (idx >= currentIndex && distSq <= driftTolerance * driftTolerance) {
+      bestForwardIdx = Math.max(bestForwardIdx, idx);
+    }
+  }
+
+  return {
+    onTrack: minDistSq <= driftTolerance * driftTolerance,
+    nextIndex: bestForwardIdx,
+  };
+}
+
 export function waypointsToSvgPath(waypoints, startIndex, endIndex) {
   if (!waypoints || waypoints.length === 0) return '';
   const safeStart = Math.max(0, Math.min(startIndex, waypoints.length - 1));

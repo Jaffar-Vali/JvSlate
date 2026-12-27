@@ -4,6 +4,7 @@ import { Audio } from 'expo-av';
 
 import { THEMES, THEME_ORDER } from './src/constants/themes';
 import { ALPHABET, NUMBERS, LINES } from './src/constants/tracePaths';
+import { stopTeacherVoice } from './src/utils/teacherVoice';
 import TopNavBar from './src/components/TopNavBar';
 import SlateBoard from './src/components/SlateBoard';
 import PracticeControls from './src/components/PracticeControls';
@@ -19,7 +20,7 @@ export default function App() {
   const [strokeWidth, setStrokeWidth] = useState(6);
   const [paths, setPaths] = useState([]);
   const [itemIndex, setItemIndex] = useState(0);
-  const [isTeaching, setIsTeaching] = useState(false);
+  const [teachMode, setTeachMode] = useState('off');
 
   const chalkSound = useRef(null);
   const pencilSound = useRef(null);
@@ -70,8 +71,12 @@ export default function App() {
     if (pencilSound.current) await pencilSound.current.pauseAsync();
   };
 
-  const clearBoard = () => {
-    setPaths([]);
+  const clearBoard = (keepCount = 0) => {
+    if (typeof keepCount === 'number' && keepCount > 0) {
+      setPaths((prev) => prev.slice(0, keepCount));
+    } else {
+      setPaths([]);
+    }
   };
 
   const handleUndo = () => {
@@ -83,8 +88,9 @@ export default function App() {
   };
 
   const navigateTo = (targetScreen) => {
-    setIsTeaching(false);
-    clearBoard();
+    stopTeacherVoice();
+    setTeachMode('off');
+    clearBoard(0);
     setItemIndex(0);
     setScreen(targetScreen);
   };
@@ -94,7 +100,7 @@ export default function App() {
     const nextKey = THEME_ORDER[nextIdx];
     setThemeKey(nextKey);
     setSelectedColor(THEMES[nextKey].defaultStroke);
-    clearBoard();
+    clearBoard(0);
   };
 
   const activeList =
@@ -102,12 +108,14 @@ export default function App() {
   const currentChar = activeList[itemIndex];
 
   const handleNext = () => {
-    clearBoard();
+    stopTeacherVoice();
+    clearBoard(0);
     setItemIndex((prev) => (prev + 1) % activeList.length);
   };
 
   const handlePrev = () => {
-    clearBoard();
+    stopTeacherVoice();
+    clearBoard(0);
     setItemIndex((prev) => (prev - 1 + activeList.length) % activeList.length);
   };
 
@@ -126,10 +134,11 @@ export default function App() {
         onNavigate={navigateTo}
         theme={theme}
         onCycleTheme={cycleTheme}
-        isTeaching={isTeaching}
-        onToggleTeach={() => {
-          clearBoard();
-          setIsTeaching((prev) => !prev);
+        teachMode={teachMode}
+        onSelectTeachMode={(mode) => {
+          stopTeacherVoice();
+          clearBoard(0);
+          setTeachMode(mode);
         }}
       />
 
@@ -143,8 +152,8 @@ export default function App() {
         onStrokeComplete={handleStrokeComplete}
         onStrokeStart={startSound}
         onStrokeEnd={stopSound}
-        isTeaching={isTeaching}
-        onStopTeach={() => setIsTeaching(false)}
+        teachMode={teachMode}
+        onAutoClear={clearBoard}
       />
 
       {screen !== 'home' && (
@@ -165,7 +174,7 @@ export default function App() {
         onToggleSize={() => setStrokeWidth(strokeWidth === 6 ? 12 : 6)}
         onUndo={handleUndo}
         canUndo={paths.length > 0}
-        onClear={clearBoard}
+        onClear={() => clearBoard(0)}
         theme={theme}
       />
 
