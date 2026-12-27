@@ -17,17 +17,6 @@
       "android": {
         "buildType": "app-bundle"
       }
-    },
-    "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false
-          }
-        }
-      ]
-    ]
+    }
   }
 }
