@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, SafeAreaView, StatusBar } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { THEMES, THEME_ORDER } from './src/constants/themes';
 import { ALPHABET, NUMBERS, LINES } from './src/constants/tracePaths';
@@ -110,82 +111,87 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.appBg }]}>
-      <StatusBar
-        barStyle={
-          themeKey === 'paper' || themeKey === 'spring'
-            ? 'dark-content'
-            : 'light-content'
-        }
-      />
+    <SafeAreaProvider>
+      <SafeAreaView
+        edges={['top', 'bottom', 'left', 'right']}
+        style={[styles.container, { backgroundColor: theme.appBg }]}
+      >
+        <StatusBar
+          barStyle={
+            themeKey === 'paper' || themeKey === 'spring'
+              ? 'dark-content'
+              : 'light-content'
+          }
+        />
 
-      <TopNavBar
-        screen={screen}
-        onNavigate={navigateTo}
-        theme={theme}
-        onCycleTheme={cycleTheme}
-        teachMode={teachMode}
-        onSelectTeachMode={(mode) => {
-          stopTeacherVoice();
-          clearBoard(0);
-          setTeachMode(mode);
-        }}
-      />
+        <TopNavBar
+          screen={screen}
+          onNavigate={navigateTo}
+          theme={theme}
+          onCycleTheme={cycleTheme}
+          teachMode={teachMode}
+          onSelectTeachMode={(mode) => {
+            stopTeacherVoice();
+            clearBoard(0);
+            setTeachMode(mode);
+          }}
+        />
 
-      <SlateBoard
-        theme={theme}
-        screen={screen}
-        currentChar={currentChar}
-        paths={paths}
-        selectedColor={selectedColor}
-        strokeWidth={strokeWidth}
-        onStrokeComplete={handleStrokeComplete}
-        onStrokeStart={() => {}}
-        onStrokeEnd={() => {}}
-        teachMode={teachMode}
-        onAutoClear={clearBoard}
-        onBoardResize={setBoardSize}
-      />
-
-      {screen !== 'home' && (
-        <PracticeControls
+        <SlateBoard
+          theme={theme}
+          screen={screen}
           currentChar={currentChar}
-          currentIndex={itemIndex}
-          totalCount={activeList.length}
-          onPrev={handlePrev}
-          onNext={handleNext}
+          paths={paths}
+          selectedColor={selectedColor}
+          strokeWidth={strokeWidth}
+          onStrokeComplete={handleStrokeComplete}
+          onStrokeStart={() => {}}
+          onStrokeEnd={() => {}}
+          teachMode={teachMode}
+          onAutoClear={clearBoard}
+          onBoardResize={setBoardSize}
+        />
+
+        {screen !== 'home' && (
+          <PracticeControls
+            currentChar={currentChar}
+            currentIndex={itemIndex}
+            totalCount={activeList.length}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            theme={theme}
+          />
+        )}
+
+        <BottomToolbar
+          selectedColor={selectedColor}
+          onSelectColor={setSelectedColor}
+          strokeWidth={strokeWidth}
+          onToggleSize={() => setStrokeWidth(strokeWidth === 6 ? 12 : 6)}
+          onUndo={handleUndo}
+          canUndo={paths.length > 0}
+          onClear={() => clearBoard(0)}
+          onOpenShare={() => setShareVisible(true)}
           theme={theme}
         />
-      )}
 
-      <BottomToolbar
-        selectedColor={selectedColor}
-        onSelectColor={setSelectedColor}
-        strokeWidth={strokeWidth}
-        onToggleSize={() => setStrokeWidth(strokeWidth === 6 ? 12 : 6)}
-        onUndo={handleUndo}
-        canUndo={paths.length > 0}
-        onClear={() => clearBoard(0)}
-        onOpenShare={() => setShareVisible(true)}
-        theme={theme}
-      />
+        <BrandFooter theme={theme} />
 
-      <BrandFooter theme={theme} />
-
-      <ShareStatusModal
-        visible={shareVisible}
-        onClose={() => setShareVisible(false)}
-        childName={childName}
-        onChangeChildName={setChildName}
-        screen={screen}
-        currentChar={currentChar}
-        currentPaths={paths}
-        sessionProgress={sessionProgress}
-        activeList={activeList}
-        boardSize={boardSize}
-        theme={theme}
-      />
-    </SafeAreaView>
+        <ShareStatusModal
+          visible={shareVisible}
+          onClose={() => setShareVisible(false)}
+          childName={childName}
+          onChangeChildName={setChildName}
+          screen={screen}
+          currentChar={currentChar}
+          currentPaths={paths}
+          sessionProgress={sessionProgress}
+          activeList={activeList}
+          boardSize={boardSize}
+          theme={theme}
+        />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -193,6 +199,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 14,
-    paddingTop: 10,
+    paddingTop: 6,
   },
 });
