@@ -121,14 +121,25 @@ export function useTeachGuide({
     return clearAllTimers;
   }, [teachMode, currentChar, screen, sampledStrokes]);
 
+  // Sync teacher when user taps Erase (pathsCount === 0) or Undo (pathsCount decreases)
   useEffect(() => {
     if (prevPathsCountRef.current > 0 && pathsCount === 0) {
       resetProgress(isTeaching);
+    } else if (pathsCount < prevPathsCountRef.current && isTeaching) {
+      clearAllTimers();
+      const targetIdx = Math.min(strokeIdxRef.current, pathsCount);
+      setStrokeIndex(targetIdx);
+      progressIdxRef.current = 0;
+      strictFailedRef.current = false;
+      setAnimCursor(0);
+      setPhase('DEMO');
     }
     prevPathsCountRef.current = pathsCount;
   }, [pathsCount]);
 
   const completeStrokeOrFinish = () => {
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+
     const strokes = latestRef.current.sampledStrokes;
     if (strokeIdxRef.current < strokes.length - 1) {
       const nextIdx = strokeIdxRef.current + 1;
@@ -158,7 +169,6 @@ export function useTeachGuide({
 
     if (strictTimerRef.current) clearTimeout(strictTimerRef.current);
     strictTimerRef.current = setTimeout(() => {
-      // Preserve strokes 0..strokeIdx-1 and erase only the mistaken stroke!
       const keepStrokesCount = strokeIdxRef.current;
       if (latestRef.current.onAutoClear) {
         latestRef.current.onAutoClear(keepStrokesCount);
@@ -217,8 +227,8 @@ export function useTeachGuide({
     if (latestRef.current.isStrict) {
       strictFailedRef.current = false;
       const dist = Math.hypot(pt.x - stroke[0].x, pt.y - stroke[0].y);
-      const res = evaluateStrictPoint(pt, stroke, 0, 28);
-      if (dist > 34 || !res.onTrack) {
+      const res = evaluateStrictPoint(pt, stroke, 0, 32);
+      if (dist > 36 || !res.onTrack) {
         triggerStrictCorrection();
         return;
       }
@@ -242,7 +252,7 @@ export function useTeachGuide({
     const pt = toNormPoint(x, y);
 
     if (latestRef.current.isStrict) {
-      const res = evaluateStrictPoint(pt, stroke, progressIdxRef.current, 28);
+      const res = evaluateStrictPoint(pt, stroke, progressIdxRef.current, 32);
       if (!res.onTrack) {
         triggerStrictCorrection();
         return;
