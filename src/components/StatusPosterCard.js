@@ -13,7 +13,30 @@ export default function StatusPosterCard({
   activeList,
   boardSize,
   theme,
+  postcardTheme,
 }) {
+  const palette =
+    !postcardTheme || postcardTheme.useActiveBoardTheme
+      ? {
+          posterBg: theme.appBg,
+          boardBg: theme.boardBg,
+          frameColor: theme.frameColor,
+          frameInnerBorder: theme.frameInnerBorder,
+          guideColor: theme.guideColor,
+          textPrimary: theme.textPrimary,
+          textSecondary: theme.textSecondary,
+        }
+      : postcardTheme;
+
+  // Ensure dark charcoal strokes stay clearly visible on dark postcard boards
+  const resolveStrokeColor = (color) => {
+    const isDarkBoard = palette.boardBg !== '#FFFDF9' && palette.boardBg !== '#FFF9FB';
+    if (isDarkBoard && color.toLowerCase() === '#212121') {
+      return '#FFFFFF';
+    }
+    return color;
+  };
+
   const displayName = childName.trim() || 'Little Star';
   const completedCount = activeList.filter(
     (item) => sessionProgress[item] && sessionProgress[item].length > 0
@@ -28,13 +51,19 @@ export default function StatusPosterCard({
       ? 'Pre-Writing Lines'
       : 'Creative Slate Art';
 
+  const w = boardSize.width || 320;
+  const h = boardSize.height || 420;
+  const scale = Math.min(w, h) / 240;
+  const offsetX = (w - 200 * scale) / 2;
+  const offsetY = (h - 200 * scale) / 2;
+
   return (
-    <View style={[styles.poster, { backgroundColor: theme.appBg }]}>
+    <View style={[styles.poster, { backgroundColor: palette.posterBg }]}>
       <View style={styles.header}>
-        <Text style={[styles.kicker, { color: theme.textSecondary }]}>
+        <Text style={[styles.kicker, { color: palette.textSecondary }]}>
           {modeTitle}
         </Text>
-        <Text style={[styles.headline, { color: theme.textPrimary }]}>
+        <Text style={[styles.headline, { color: palette.textPrimary }]}>
           {cardType === 'grid' && screen !== 'home'
             ? `${displayName} completed ${completedCount} / ${activeList.length}!`
             : screen === 'home'
@@ -59,34 +88,18 @@ export default function StatusPosterCard({
                 style={[
                   styles.miniTile,
                   {
-                    backgroundColor: theme.boardBg,
-                    borderColor: isDone ? '#FF9800' : theme.frameInnerBorder,
+                    backgroundColor: palette.boardBg,
+                    borderColor: isDone ? '#FF9800' : palette.frameInnerBorder,
                   },
                 ]}
               >
-                <Svg
-                  width="100%"
-                  height="100%"
-                  viewBox={`0 0 ${boardSize.width || 320} ${boardSize.height || 420}`}
-                >
+                <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`}>
                   {TRACE_PATHS[item] && (
-                    <G
-                      transform={`translate(${
-                        ((boardSize.width || 320) -
-                          200 * (Math.min(boardSize.width || 320, boardSize.height || 420) / 240)) /
-                        2
-                      }, ${
-                        ((boardSize.height || 420) -
-                          200 * (Math.min(boardSize.width || 320, boardSize.height || 420) / 240)) /
-                        2
-                      }) scale(${
-                        Math.min(boardSize.width || 320, boardSize.height || 420) / 240
-                      })`}
-                    >
+                    <G transform={`translate(${offsetX}, ${offsetY}) scale(${scale})`}>
                       <Path
                         d={TRACE_PATHS[item]}
                         fill="none"
-                        stroke={theme.guideColor}
+                        stroke={palette.guideColor}
                         strokeWidth="8"
                         strokeDasharray="10, 12"
                         strokeLinecap="round"
@@ -98,7 +111,7 @@ export default function StatusPosterCard({
                     <Path
                       key={idx}
                       d={stroke.d}
-                      stroke={stroke.color}
+                      stroke={resolveStrokeColor(stroke.color)}
                       strokeWidth={stroke.width * 1.6}
                       fill="none"
                       strokeLinecap="round"
@@ -106,7 +119,7 @@ export default function StatusPosterCard({
                     />
                   ))}
                 </Svg>
-                <Text style={[styles.tileLabel, { color: theme.textPrimary }]}>
+                <Text style={[styles.tileLabel, { color: '#FFFFFF' }]}>
                   {item} {isDone ? '★' : ''}
                 </Text>
               </View>
@@ -118,34 +131,18 @@ export default function StatusPosterCard({
           style={[
             styles.singleFrame,
             {
-              backgroundColor: theme.boardBg,
-              borderColor: theme.frameColor,
+              backgroundColor: palette.boardBg,
+              borderColor: palette.frameColor,
             },
           ]}
         >
-          <Svg
-            width="100%"
-            height="100%"
-            viewBox={`0 0 ${boardSize.width || 320} ${boardSize.height || 420}`}
-          >
+          <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`}>
             {screen !== 'home' && TRACE_PATHS[currentChar] && (
-              <G
-                transform={`translate(${
-                  ((boardSize.width || 320) -
-                    200 * (Math.min(boardSize.width || 320, boardSize.height || 420) / 240)) /
-                  2
-                }, ${
-                  ((boardSize.height || 420) -
-                    200 * (Math.min(boardSize.width || 320, boardSize.height || 420) / 240)) /
-                  2
-                }) scale(${
-                  Math.min(boardSize.width || 320, boardSize.height || 420) / 240
-                })`}
-              >
+              <G transform={`translate(${offsetX}, ${offsetY}) scale(${scale})`}>
                 <Path
                   d={TRACE_PATHS[currentChar]}
                   fill="none"
-                  stroke={theme.guideColor}
+                  stroke={palette.guideColor}
                   strokeWidth="6"
                   strokeDasharray="8, 12"
                   strokeLinecap="round"
@@ -157,7 +154,7 @@ export default function StatusPosterCard({
               <Path
                 key={idx}
                 d={stroke.d}
-                stroke={stroke.color}
+                stroke={resolveStrokeColor(stroke.color)}
                 strokeWidth={stroke.width}
                 fill="none"
                 strokeLinecap="round"
@@ -168,7 +165,7 @@ export default function StatusPosterCard({
         </View>
       )}
 
-      <Text style={[styles.watermark, { color: theme.textSecondary }]}>
+      <Text style={[styles.watermark, { color: palette.textSecondary }]}>
         LerO Slate™ • Learn & Trace
       </Text>
     </View>

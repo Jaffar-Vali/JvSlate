@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import ViewShot from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
+import { POSTCARD_THEMES, POSTCARD_THEME_ORDER } from '../constants/themes';
 import StatusPosterCard from './StatusPosterCard';
 
 export default function ShareStatusModal({
@@ -26,8 +27,11 @@ export default function ShareStatusModal({
   theme,
 }) {
   const [cardType, setCardType] = useState('single');
+  const [postcardKey, setPostcardKey] = useState('gold');
   const [isSharing, setIsSharing] = useState(false);
   const viewShotRef = useRef(null);
+
+  const activePostcardTheme = POSTCARD_THEMES[postcardKey];
 
   const handleShareImage = async () => {
     if (isSharing) return;
@@ -76,7 +80,6 @@ export default function ShareStatusModal({
             </TouchableOpacity>
           </View>
 
-          {/* Child Name Input (Easy to switch between siblings) */}
           <TextInput
             value={childName}
             onChangeText={onChangeChildName}
@@ -92,7 +95,6 @@ export default function ShareStatusModal({
             ]}
           />
 
-          {/* Card Type Toggle (Only shown in Practice modes: Lines, ABC, 123) */}
           {screen !== 'home' && (
             <View style={styles.toggleRow}>
               <TouchableOpacity
@@ -125,7 +127,34 @@ export default function ShareStatusModal({
             </View>
           )}
 
-          {/* Capturable Status Poster */}
+          {/* Postcard Theme Selector */}
+          <View style={styles.themeRow}>
+            {POSTCARD_THEME_ORDER.map((key) => {
+              const item = POSTCARD_THEMES[key];
+              const isSelected = postcardKey === key;
+              return (
+                <TouchableOpacity
+                  key={key}
+                  onPress={() => setPostcardKey(key)}
+                  style={[
+                    styles.themeChip,
+                    { backgroundColor: theme.appBg },
+                    isSelected && styles.selectedThemeChip,
+                  ]}
+                >
+                  <View
+                    style={[styles.colorDot, { backgroundColor: item.swatch }]}
+                  />
+                  <Text
+                    style={[styles.themeChipText, { color: theme.textPrimary }]}
+                  >
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
           <View style={styles.previewBox}>
             <ViewShot
               ref={viewShotRef}
@@ -142,6 +171,7 @@ export default function ShareStatusModal({
                 activeList={activeList}
                 boardSize={boardSize}
                 theme={theme}
+                postcardTheme={activePostcardTheme}
               />
             </ViewShot>
           </View>
@@ -171,13 +201,13 @@ const styles = StyleSheet.create({
   sheet: {
     borderRadius: 18,
     padding: 14,
-    maxHeight: '92%',
+    maxHeight: '94%',
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   modalTitle: {
     fontSize: 17,
@@ -198,12 +228,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: 15,
     fontWeight: '600',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   toggleRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   toggleBtn: {
     flex: 1,
@@ -216,12 +246,41 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 13,
   },
+  themeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 10,
+  },
+  themeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    gap: 5,
+  },
+  selectedThemeChip: {
+    borderColor: '#FF9800',
+  },
+  colorDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  themeChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
   previewBox: {
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   shotWrapper: {
-    width: '74%',
+    width: '68%',
   },
   shareActionBtn: {
     backgroundColor: '#25D366',

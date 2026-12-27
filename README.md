@@ -138,3 +138,12 @@ JvSlate/
 
 Distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for details.  
 **LerO Slate™** — Created by **Jaffar Vali**.
+
+## 🙏 Acknowledgments & Free Tools
+
+**LerO Slate™** was made possible thanks to these amazing open-source frameworks and free creator tools:
+
+- **[Expo](https://expo.dev)** & **[React Native](https://reactnative.dev)** — Cross-platform mobile framework powering Android, iOS, and Web.
+- **[react-native-svg](https://github.com)** — Vector rendering for smooth chalk/pencil strokes and dotted tracing guides.
+- **[react-native-view-shot](https://github.com)** & **[expo-sharing](https://expo.dev)** — High-resolution achievement card capture and native WhatsApp Status sharing.
+- **[Crikk Text to Speech](https://crikk.com/text-to-speech)** — Generated the warm teacher voice prompts and celebration cues using Crikk's Free Plan (permitted for personal, open-source, and commercial use under Section 5.1 of Crikk's Terms of Service).
