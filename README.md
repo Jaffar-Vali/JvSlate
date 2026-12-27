@@ -2,6 +2,8 @@
 
 **LerO Slate™** is a lightweight, offline-first React Native (Expo) mobile learning slate designed for toddlers and young children. It combines a classic free-drawing chalkboard/paper pad with interactive, guided handwriting practice for **Pre-Writing Lines**, **Alphabet (`A–Z`)**, and **Numbers (`0–9`)**.
 
+📲 **[Download Latest Android APK (`LerO-Slate.apk`)](https://github.com/Jaffar-Vali/JvSlate/releases/latest/download/LerO-Slate.apk)**
+
 ---
 
 ## ✨ Key Features
