@@ -30,7 +30,6 @@ export default function StatusPosterCard({
 
   return (
     <View style={[styles.poster, { backgroundColor: theme.appBg }]}>
-      {/* Header Banner */}
       <View style={styles.header}>
         <Text style={[styles.kicker, { color: theme.textSecondary }]}>
           {modeTitle}
@@ -49,7 +48,6 @@ export default function StatusPosterCard({
         </Text>
       </View>
 
-      {/* Main Showcase Area */}
       {cardType === 'grid' && screen !== 'home' ? (
         <View style={styles.gridWrap}>
           {activeList.map((item) => {
@@ -170,9 +168,8 @@ export default function StatusPosterCard({
         </View>
       )}
 
-      {/* Brand Watermark Footer */}
       <Text style={[styles.watermark, { color: theme.textSecondary }]}>
-        JvSlate™ • Learn & Trace
+        LerO Slate™ • Learn & Trace
       </Text>
     </View>
   );

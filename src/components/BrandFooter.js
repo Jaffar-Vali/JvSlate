@@ -5,7 +5,7 @@ export default function BrandFooter({ theme }) {
   return (
     <View style={styles.footer}>
       <Text style={[styles.brandText, { color: theme.textSecondary }]}>
-        JvSlate™ • Open Source Kids Learning Slate
+        LerO Slate™ • Open Source Kids Learning Slate
       </Text>
     </View>
   );
