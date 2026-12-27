@@ -1,6 +1,7 @@
 import React from 'react';
 import { Path, G, Circle } from 'react-native-svg';
 import { TRACE_PATHS } from '../constants/tracePaths';
+import StarCelebration from './StarCelebration';
 
 export default function TeachOverlay({
   screen,
@@ -72,16 +73,10 @@ export default function TeachOverlay({
         </>
       )}
 
-      {isTeaching && teachPhase === 'DONE' && endPoint && (
-        <Circle
-          cx={endPoint.x}
-          cy={endPoint.y}
-          r="11"
-          fill="#69F0AE"
-          stroke="#2E7D32"
-          strokeWidth="3"
-        />
-      )}
+      <StarCelebration
+        active={isTeaching && teachPhase === 'DONE'}
+        origin={endPoint}
+      />
     </G>
   );
 }

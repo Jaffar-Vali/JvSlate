@@ -5,6 +5,13 @@ import {
   projectUserProgress,
   waypointsToSvgPath,
 } from '../utils/teachEngine';
+import {
+  speakTeachIntro,
+  speakMidwayEncourage,
+  speakCelebration,
+  stopTeacherVoice,
+  loadClapSound,
+} from '../utils/teacherVoice';
 
 export function useTeachGuide({
   isTeaching,
@@ -22,6 +29,17 @@ export function useTeachGuide({
   const idleTimerRef = useRef(null);
   const phaseTimerRef = useRef(null);
   const prevPathsCountRef = useRef(pathsCount);
+  const clapSoundRef = useRef(null);
+
+  useEffect(() => {
+    loadClapSound().then((snd) => {
+      clapSoundRef.current = snd;
+    });
+    return () => {
+      stopTeacherVoice();
+      if (clapSoundRef.current) clapSoundRef.current.unloadAsync();
+    };
+  }, []);
 
   const sampledStrokes = useMemo(() => {
     if (screen === 'home' || !TRACE_PATHS[currentChar]) return [];
@@ -34,6 +52,8 @@ export function useTeachGuide({
 
   const latestRef = useRef({
     isTeaching,
+    screen,
+    currentChar,
     sampledStrokes,
     guideScale,
     guideOffsetX,
@@ -41,6 +61,8 @@ export function useTeachGuide({
   });
   latestRef.current = {
     isTeaching,
+    screen,
+    currentChar,
     sampledStrokes,
     guideScale,
     guideOffsetX,
@@ -52,24 +74,27 @@ export function useTeachGuide({
     if (phaseTimerRef.current) clearTimeout(phaseTimerRef.current);
   };
 
-  const resetProgress = () => {
+  const resetProgress = (shouldSpeakIntro = true) => {
     clearTimers();
+    stopTeacherVoice();
     strokeIdxRef.current = 0;
     progressIdxRef.current = 0;
     setAnimCursor(0);
     setTeachPhase('DEMO');
+
+    if (shouldSpeakIntro && latestRef.current.isTeaching) {
+      speakTeachIntro(latestRef.current.screen, latestRef.current.currentChar);
+    }
   };
 
-  // 1. Reset when Teach toggles, screen/character changes
   useEffect(() => {
-    resetProgress();
+    resetProgress(isTeaching);
     return clearTimers;
   }, [isTeaching, currentChar, screen, sampledStrokes]);
 
-  // 2. Reset ONLY when board is cleared (pathsCount drops from >0 to 0)
   useEffect(() => {
     if (prevPathsCountRef.current > 0 && pathsCount === 0) {
-      resetProgress();
+      resetProgress(isTeaching);
     }
     prevPathsCountRef.current = pathsCount;
   }, [pathsCount]);
@@ -103,7 +128,9 @@ export function useTeachGuide({
     if (teachPhase === 'BLINK') {
       setBlinkOn(true);
       const blinkInterval = setInterval(() => setBlinkOn((b) => !b), 380);
-      phaseTimerRef.current = setTimeout(() => setTeachPhase('DEMO'), 3500);
+      phaseTimerRef.current = setTimeout(() => {
+        setTeachPhase('DEMO');
+      }, 3800);
 
       return () => {
         clearInterval(blinkInterval);
@@ -123,14 +150,21 @@ export function useTeachGuide({
 
       const ratio =
         progressIdxRef.current / Math.max(1, activeStroke.length - 1);
+
       if (ratio >= 0.88) {
         if (strokeIdxRef.current < strokes.length - 1) {
           strokeIdxRef.current += 1;
           progressIdxRef.current = 0;
           setTeachPhase('DEMO');
+          speakMidwayEncourage();
         } else {
           setTeachPhase('DONE');
+          speakCelebration(clapSoundRef);
         }
+      } else if (progressIdxRef.current > 3) {
+        // Child drew partway and paused -> encourage & resume from stop point!
+        setTeachPhase('DEMO');
+        speakMidwayEncourage();
       } else {
         setTeachPhase('DEMO');
       }
@@ -163,6 +197,7 @@ export function useTeachGuide({
   const onUserDrawStart = (x, y) => {
     if (!latestRef.current.isTeaching) return;
     clearTimers();
+    stopTeacherVoice();
     setTeachPhase('USER_ACTIVE');
     trackPoint(x, y);
   };
