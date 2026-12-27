@@ -26,7 +26,9 @@ Built with **React Native** and **Expo**:
 | :--- | :--- |
 | `expo` & `react-native` | Core cross-platform mobile framework (Android, iOS, Web) |
 | `react-native-svg` | Smooth vector stroke rendering & single-line dotted handwriting guides |
-| `expo-av` | Low-latency playback for chalk/pencil sound effects & teacher voice clips |
+| `expo-audio` | Low-latency playback for teacher voice prompts & celebration cues |
+| `react-native-safe-area-context` | Native `WindowInsets` handling for Android & iOS status/navigation bars |
+| `expo-build-properties` | Custom Android Gradle & release build configuration |
 | `expo-speech` | Optional fallback speech engine |
 | `react-native-view-shot` | Captures achievement posters as high-resolution PNG images |
 | `expo-sharing` | Native share sheet integration for WhatsApp Status & social apps |
@@ -49,7 +51,7 @@ npm install
 
 *(If setting up from scratch, these were the exact Expo packages installed:)*
 ```bash
-npx expo install react-native-svg expo-av expo-speech react-native-view-shot expo-sharing
+npx expo install react-native-svg expo-audio expo-speech react-native-view-shot expo-sharing react-native-safe-area-context expo-build-properties
 npx expo install react-dom react-native-web @expo/metro-runtime
 ```
 
