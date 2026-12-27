@@ -19,6 +19,7 @@ export default function App() {
   const [strokeWidth, setStrokeWidth] = useState(6);
   const [paths, setPaths] = useState([]);
   const [itemIndex, setItemIndex] = useState(0);
+  const [isTeaching, setIsTeaching] = useState(false);
 
   const chalkSound = useRef(null);
   const pencilSound = useRef(null);
@@ -82,6 +83,7 @@ export default function App() {
   };
 
   const navigateTo = (targetScreen) => {
+    setIsTeaching(false);
     clearBoard();
     setItemIndex(0);
     setScreen(targetScreen);
@@ -124,6 +126,11 @@ export default function App() {
         onNavigate={navigateTo}
         theme={theme}
         onCycleTheme={cycleTheme}
+        isTeaching={isTeaching}
+        onToggleTeach={() => {
+          clearBoard();
+          setIsTeaching((prev) => !prev);
+        }}
       />
 
       <SlateBoard
@@ -136,6 +143,8 @@ export default function App() {
         onStrokeComplete={handleStrokeComplete}
         onStrokeStart={startSound}
         onStrokeEnd={stopSound}
+        isTeaching={isTeaching}
+        onStopTeach={() => setIsTeaching(false)}
       />
 
       {screen !== 'home' && (

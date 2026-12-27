@@ -1,7 +1,14 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
-export default function TopNavBar({ screen, onNavigate, theme, onCycleTheme }) {
+export default function TopNavBar({
+  screen,
+  onNavigate,
+  theme,
+  onCycleTheme,
+  isTeaching,
+  onToggleTeach,
+}) {
   return (
     <View style={styles.topBar}>
       {screen === 'home' ? (
@@ -31,13 +38,31 @@ export default function TopNavBar({ screen, onNavigate, theme, onCycleTheme }) {
           </TouchableOpacity>
         </View>
       ) : (
-        <TouchableOpacity
-          style={[styles.btn, { backgroundColor: theme.btnBg }]}
-          onPress={() => onNavigate('home')}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.btnText, { color: theme.btnText }]}>Home</Text>
-        </TouchableOpacity>
+        <View style={styles.modeGroup}>
+          <TouchableOpacity
+            style={[styles.btn, { backgroundColor: theme.btnBg }]}
+            onPress={() => onNavigate('home')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.btnText, { color: theme.btnText }]}>Home</Text>
+          </TouchableOpacity>
+
+          {screen === 'lines' && (
+            <TouchableOpacity
+              style={[
+                styles.btn,
+                { backgroundColor: theme.btnBg },
+                isTeaching && styles.activeTeachBtn,
+              ]}
+              onPress={onToggleTeach}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.btnText, { color: theme.btnText }]}>
+                {isTeaching ? 'Stop Teach' : 'Teach'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
 
       <TouchableOpacity
@@ -68,6 +93,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 10,
+  },
+  activeTeachBtn: {
+    borderWidth: 2,
+    borderColor: '#FF9800',
   },
   btnText: {
     fontWeight: '700',
