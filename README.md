@@ -4,9 +4,11 @@
 
 📲 **[Download Latest Android APK (`LerO-Slate.apk`)](https://github.com/Jaffar-Vali/JvSlate/releases/latest/download/LerO-Slate.apk)**
 
-<img width="230" height="400" alt="slate" src="https://github.com/user-attachments/assets/dd4c0f4b-bdfa-4c93-8a49-1de1453eb467" /> <img width="230" height="400" alt="theam2" src="https://github.com/user-attachments/assets/e515a32c-dacf-4d36-b32e-389e6f608949" /> <img width="230" height="400" alt="theam3" src="https://github.com/user-attachments/assets/7149667d-c969-46b1-8cf1-5e087fadf416" /> <img width="230" height="400" alt="teach_lines" src="https://github.com/user-attachments/assets/1a53be5c-efef-44b1-ac61-1f456cba8ba9" /> <img width="230" height="400" alt="ABC" src="https://github.com/user-attachments/assets/b723bc23-e2b6-449b-bd41-7b18d42fed9f" /> <img width="230" height="400" alt="share" src="https://github.com/user-attachments/assets/6f00724a-0846-4c8b-9a72-ab9c955d498d" />
+### 📸 App Preview
 
-
+| Free Slate (Chalkboard) | Guided Teaching (Hard Mode) | WhatsApp Status Card |
+| :---: | :---: | :---: |
+| <img width="230" src="https://github.com/user-attachments/assets/dd4c0f4b-bdfa-4c93-8a49-1de1453eb467" alt="LerO Slate Free Chalkboard"/> | <img src="docs/screenshots/hard-mode.png" width="230" alt="LerO Slate Hard Mode Tracing" /> | <img src="docs/screenshots/share-card.png" width="230" alt="LerO Slate Achievement Card" /> |
 
 
 
