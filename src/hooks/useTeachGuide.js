@@ -3,19 +3,22 @@ import { TRACE_PATHS } from '../constants/tracePaths';
 import {
   sampleSvgPath,
   classifyStrokeType,
-  projectUserProgress,
-  evaluateStrictPoint,
   waypointsToSvgPath,
 } from '../utils/teachEngine';
+import {
+  computeGuideViewport,
+  normalizeTouchPoint,
+  evaluateTouchStep,
+} from '../utils/teachEvaluator';
 import {
   speakTeachIntro,
   speakNextStrokeCue,
   speakMidwayEncourage,
   speakCelebration,
-  speakCorrection,
   stopTeacherVoice,
 } from '../utils/teacherVoice';
 import { useTeachAnimation } from './useTeachAnimation';
+import { useTeachTimers } from './useTeachTimers';
 
 export function useTeachGuide({
   teachMode,
@@ -35,10 +38,9 @@ export function useTeachGuide({
   const strokeIdxRef = useRef(0);
   const progressIdxRef = useRef(0);
   const strictFailedRef = useRef(false);
-  const lastOopsTimeRef = useRef(0);
-  const idleTimerRef = useRef(null);
-  const strictTimerRef = useRef(null);
+  const completedCharsRef = useRef(new Set());
   const prevPathsCountRef = useRef(pathsCount);
+  const prevContextKeyRef = useRef(`${screen}:${currentChar}:${teachMode}`);
 
   const setPhase = (next) => {
     teachPhaseRef.current = next;
@@ -56,6 +58,7 @@ export function useTeachGuide({
   }, [screen, currentChar]);
 
   const activeStroke = sampledStrokes[activeStrokeIdx] || [];
+  const viewport = computeGuideViewport(boardSize);
 
   const { animCursor, setAnimCursor, blinkOn, clearPhaseTimer } =
     useTeachAnimation({
@@ -67,80 +70,110 @@ export function useTeachGuide({
       currentChar,
     });
 
-  const guideScale = Math.min(boardSize.width, boardSize.height) / 240;
-  const guideOffsetX = (boardSize.width - 200 * guideScale) / 2;
-  const guideOffsetY = (boardSize.height - 200 * guideScale) / 2;
+  const { clearAllTimers, scheduleIdleCheck, scheduleStrictReset } =
+    useTeachTimers(clearPhaseTimer);
 
-  const latestRef = useRef({});
-  latestRef.current = {
+  const stateRef = useRef({});
+  stateRef.current = {
     isTeaching,
     isStrict,
     screen,
     currentChar,
     sampledStrokes,
-    guideScale,
-    guideOffsetX,
-    guideOffsetY,
+    pathsCount,
+    viewport,
     onAutoClear,
   };
 
-  const clearAllTimers = () => {
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    if (strictTimerRef.current) clearTimeout(strictTimerRef.current);
-    clearPhaseTimer();
-  };
-
-  useEffect(() => {
-    return () => {
-      stopTeacherVoice();
-      clearAllTimers();
-    };
-  }, []);
-
-  const resetProgress = (shouldSpeak = true) => {
+  const syncWithPaths = (shouldSpeak = true) => {
     clearAllTimers();
     if (shouldSpeak) stopTeacherVoice();
-    setStrokeIndex(0);
+
+    const { screen: scr, currentChar: ch, sampledStrokes: strokes, pathsCount: existing = 0 } =
+      stateRef.current;
+    const charKey = `${scr}:${ch}`;
+
+    // If user cleared the board, remove completed flag
+    if (existing === 0) {
+      completedCharsRef.current.delete(charKey);
+    }
+
+    // Stay silently in DONE if this character was already completed and strokes are still on board
+    if (
+      strokes.length > 0 &&
+      existing > 0 &&
+      (completedCharsRef.current.has(charKey) || existing >= strokes.length)
+    ) {
+      completedCharsRef.current.add(charKey);
+      setStrokeIndex(strokes.length - 1);
+      progressIdxRef.current = 0;
+      strictFailedRef.current = false;
+      setAnimCursor(0);
+      setPhase('DONE');
+      return;
+    }
+
+    const resumeIdx =
+      strokes.length > 0
+        ? Math.min(Math.max(0, existing), strokes.length - 1)
+        : 0;
+
+    setStrokeIndex(resumeIdx);
     progressIdxRef.current = 0;
     strictFailedRef.current = false;
     setAnimCursor(0);
     setPhase('DEMO');
 
-    if (shouldSpeak && latestRef.current.isTeaching) {
-      const firstType = classifyStrokeType(latestRef.current.sampledStrokes[0]);
-      speakTeachIntro(
-        latestRef.current.screen,
-        latestRef.current.currentChar,
-        firstType
-      );
+    if (shouldSpeak && stateRef.current.isTeaching && strokes[resumeIdx]) {
+      const type = classifyStrokeType(strokes[resumeIdx]);
+      resumeIdx === 0
+        ? speakTeachIntro(scr, ch, type)
+        : speakNextStrokeCue(type);
     }
   };
 
   useEffect(() => {
-    resetProgress(isTeaching);
+    prevContextKeyRef.current = `${screen}:${currentChar}:${teachMode}`;
+    prevPathsCountRef.current = pathsCount;
+    syncWithPaths(isTeaching);
     return clearAllTimers;
   }, [teachMode, currentChar, screen, sampledStrokes]);
 
-  // Sync teacher when user taps Erase (pathsCount === 0) or Undo (pathsCount decreases)
   useEffect(() => {
+    const key = `${screen}:${currentChar}:${teachMode}`;
+    if (prevContextKeyRef.current !== key) {
+      prevContextKeyRef.current = key;
+      prevPathsCountRef.current = pathsCount;
+      return;
+    }
     if (prevPathsCountRef.current > 0 && pathsCount === 0) {
-      resetProgress(isTeaching);
+      completedCharsRef.current.delete(`${screen}:${currentChar}`);
+      syncWithPaths(isTeaching);
     } else if (pathsCount < prevPathsCountRef.current && isTeaching) {
+      completedCharsRef.current.delete(`${screen}:${currentChar}`);
       clearAllTimers();
-      const targetIdx = Math.min(strokeIdxRef.current, pathsCount);
-      setStrokeIndex(targetIdx);
+      setStrokeIndex(Math.min(strokeIdxRef.current, pathsCount));
       progressIdxRef.current = 0;
       strictFailedRef.current = false;
       setAnimCursor(0);
       setPhase('DEMO');
     }
     prevPathsCountRef.current = pathsCount;
-  }, [pathsCount]);
+  }, [pathsCount, screen, currentChar, teachMode, isTeaching]);
+
+  const finishCharacter = () => {
+    clearAllTimers();
+    stopTeacherVoice();
+    completedCharsRef.current.add(
+      `${stateRef.current.screen}:${stateRef.current.currentChar}`
+    );
+    setPhase('DONE');
+    speakCelebration();
+  };
 
   const completeStrokeOrFinish = () => {
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-
-    const strokes = latestRef.current.sampledStrokes;
+    clearAllTimers();
+    const strokes = stateRef.current.sampledStrokes;
     if (strokeIdxRef.current < strokes.length - 1) {
       const nextIdx = strokeIdxRef.current + 1;
       progressIdxRef.current = 0;
@@ -149,142 +182,91 @@ export function useTeachGuide({
       setPhase('DEMO');
       speakNextStrokeCue(classifyStrokeType(strokes[nextIdx]));
     } else {
-      clearAllTimers();
-      setPhase('DONE');
-      speakCelebration();
+      finishCharacter();
     }
   };
 
-  const triggerStrictCorrection = () => {
+  const failStrictStroke = () => {
     if (strictFailedRef.current || teachPhaseRef.current === 'DONE') return;
     strictFailedRef.current = true;
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    clearPhaseTimer();
-
-    const now = Date.now();
-    if (now - lastOopsTimeRef.current > 3500) {
-      lastOopsTimeRef.current = now;
-      speakCorrection();
-    }
-
-    if (strictTimerRef.current) clearTimeout(strictTimerRef.current);
-    strictTimerRef.current = setTimeout(() => {
-      const keepStrokesCount = strokeIdxRef.current;
-      if (latestRef.current.onAutoClear) {
-        latestRef.current.onAutoClear(keepStrokesCount);
-      }
+    scheduleStrictReset(() => {
+      stateRef.current.onAutoClear?.(strokeIdxRef.current);
       progressIdxRef.current = 0;
       strictFailedRef.current = false;
       setAnimCursor(0);
       setPhase('DEMO');
-    }, 550);
+    });
   };
 
-  const scheduleResume = () => {
+  const armIdleTimer = () => {
     if (
-      !latestRef.current.isTeaching ||
+      !stateRef.current.isTeaching ||
       strictFailedRef.current ||
       teachPhaseRef.current === 'DONE'
     ) {
       return;
     }
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-
-    idleTimerRef.current = setTimeout(() => {
-      const stroke = latestRef.current.sampledStrokes[strokeIdxRef.current];
+    scheduleIdleCheck(() => {
+      const stroke = stateRef.current.sampledStrokes[strokeIdxRef.current];
       if (!stroke) return;
       const ratio = progressIdxRef.current / Math.max(1, stroke.length - 1);
-
-      if (ratio >= 0.85) {
-        completeStrokeOrFinish();
-      } else if (latestRef.current.isStrict) {
-        triggerStrictCorrection();
-      } else if (progressIdxRef.current > 3) {
+      if (ratio >= 0.85) completeStrokeOrFinish();
+      else if (stateRef.current.isStrict) failStrictStroke();
+      else {
         setPhase('DEMO');
-        speakMidwayEncourage();
-      } else {
-        setPhase('DEMO');
+        if (progressIdxRef.current > 3) speakMidwayEncourage();
       }
-    }, 2500);
+    });
   };
 
-  const toNormPoint = (bx, by) => {
-    const { guideScale: s, guideOffsetX: ox, guideOffsetY: oy } = latestRef.current;
-    return { x: (bx - ox) / s, y: (by - oy) / s };
-  };
+  const processTouch = (x, y, isStart) => {
+    if (!stateRef.current.isTeaching || teachPhaseRef.current === 'DONE') return;
+    if (!isStart && strictFailedRef.current) return;
 
-  const onUserDrawStart = (x, y) => {
-    if (!latestRef.current.isTeaching || teachPhaseRef.current === 'DONE') return;
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    clearPhaseTimer();
-    stopTeacherVoice();
-    setPhase('USER_ACTIVE');
-
-    const stroke = latestRef.current.sampledStrokes[strokeIdxRef.current];
-    if (!stroke) return;
-    const pt = toNormPoint(x, y);
-
-    if (latestRef.current.isStrict) {
+    if (isStart) {
+      clearAllTimers();
+      stopTeacherVoice();
       strictFailedRef.current = false;
-      const dist = Math.hypot(pt.x - stroke[0].x, pt.y - stroke[0].y);
-      const res = evaluateStrictPoint(pt, stroke, 0, 32);
-      if (dist > 36 || !res.onTrack) {
-        triggerStrictCorrection();
-        return;
-      }
-      progressIdxRef.current = res.nextIndex;
-    } else {
-      progressIdxRef.current = projectUserProgress(pt, stroke, progressIdxRef.current, 70);
+      setPhase('USER_ACTIVE');
     }
-    scheduleResume();
-  };
 
-  const onUserDrawMove = (x, y) => {
-    if (
-      !latestRef.current.isTeaching ||
-      strictFailedRef.current ||
-      teachPhaseRef.current === 'DONE'
-    ) {
-      return;
-    }
-    const stroke = latestRef.current.sampledStrokes[strokeIdxRef.current];
-    if (!stroke) return;
-    const pt = toNormPoint(x, y);
+    const pt = normalizeTouchPoint(x, y, stateRef.current.viewport);
+    const result = evaluateTouchStep({
+      pt,
+      isStart,
+      isStrict: stateRef.current.isStrict,
+      strokes: stateRef.current.sampledStrokes,
+      strokeIdx: strokeIdxRef.current,
+      progressIdx: progressIdxRef.current,
+    });
 
-    if (latestRef.current.isStrict) {
-      const res = evaluateStrictPoint(pt, stroke, progressIdxRef.current, 32);
-      if (!res.onTrack) {
-        triggerStrictCorrection();
-        return;
-      }
-      progressIdxRef.current = res.nextIndex;
-    } else {
-      progressIdxRef.current = projectUserProgress(pt, stroke, progressIdxRef.current, 70);
+    if (result.status === 'WRONG_DIRECTION' || result.status === 'STRICT_FAIL') {
+      return failStrictStroke();
     }
-    scheduleResume();
+    if (result.status === 'DONE') return finishCharacter();
+
+    if (result.strokeAdvanced) {
+      setStrokeIndex(result.strokeIdx);
+      setAnimCursor(0);
+    }
+    progressIdxRef.current = result.progressIdx;
+    armIdleTimer();
   };
 
   const onUserDrawEnd = () => {
     if (
-      !latestRef.current.isTeaching ||
+      !stateRef.current.isTeaching ||
       strictFailedRef.current ||
       teachPhaseRef.current === 'DONE'
     ) {
       return;
     }
-    const stroke = latestRef.current.sampledStrokes[strokeIdxRef.current];
+    const stroke = stateRef.current.sampledStrokes[strokeIdxRef.current];
     if (!stroke) return;
     const ratio = progressIdxRef.current / Math.max(1, stroke.length - 1);
-
-    if (ratio >= 0.85) {
-      completeStrokeOrFinish();
-      return;
-    }
-    if (latestRef.current.isStrict) {
-      triggerStrictCorrection();
-      return;
-    }
-    scheduleResume();
+    if (ratio >= 0.85) completeStrokeOrFinish();
+    else if (stateRef.current.isStrict) failStrictStroke();
+    else armIdleTimer();
   };
 
   const demoPathD =
@@ -293,15 +275,15 @@ export function useTeachGuide({
       : '';
 
   return {
-    guideTransform: `translate(${guideOffsetX}, ${guideOffsetY}) scale(${guideScale})`,
+    guideTransform: `translate(${viewport.offsetX}, ${viewport.offsetY}) scale(${viewport.scale})`,
     teachPhase,
     blinkOn,
     demoPathD,
     startPoint: activeStroke[progressIdxRef.current] || null,
     tipPoint: activeStroke[animCursor] || null,
     endPoint: activeStroke[activeStroke.length - 1] || null,
-    onUserDrawStart,
-    onUserDrawMove,
+    onUserDrawStart: (x, y) => processTouch(x, y, true),
+    onUserDrawMove: (x, y) => processTouch(x, y, false),
     onUserDrawEnd,
   };
 }
