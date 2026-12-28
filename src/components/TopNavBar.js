@@ -59,7 +59,7 @@ export default function TopNavBar({
             activeOpacity={0.8}
           >
             <Text style={[styles.btnText, { color: theme.btnText }]}>
-              {teachMode === 'normal' ? 'Stop' : 'Teach'}
+              {teachMode === 'normal' ? 'Stop' : 'Easy'}
             </Text>
           </TouchableOpacity>
 
@@ -75,7 +75,7 @@ export default function TopNavBar({
             activeOpacity={0.8}
           >
             <Text style={[styles.btnText, { color: theme.btnText }]}>
-              {teachMode === 'strict' ? 'Stop' : 'Strict Teach'}
+              {teachMode === 'strict' ? 'Stop' : 'Hard'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -103,15 +103,17 @@ const styles = StyleSheet.create({
   },
   modeGroup: {
     flexDirection: 'row',
-    gap: 6,
+    alignItems: 'center',
+    gap: 8,
   },
   btn: {
     paddingVertical: 10,
-    paddingHorizontal: 11,
+    paddingHorizontal: 12,
     borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
   activeTeachBtn: {
-    borderWidth: 2,
     borderColor: '#FF9800',
   },
   btnText: {
