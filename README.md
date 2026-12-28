@@ -8,7 +8,7 @@
 
 | Free Slate (Chalkboard) | Guided Teaching (Hard Mode) | WhatsApp Status Card |
 | :---: | :---: | :---: |
-| <img width="230" src="https://github.com/user-attachments/assets/dd4c0f4b-bdfa-4c93-8a49-1de1453eb467" alt="LerO Slate Free Chalkboard"/> | <img src="docs/screenshots/hard-mode.png" width="230" alt="LerO Slate Hard Mode Tracing" /> | <img src="docs/screenshots/share-card.png" width="230" alt="LerO Slate Achievement Card" /> |
+| <img width="230" alt="LerO Slate Free Chalkboard" src="https://github.com/user-attachments/assets/2af7c3ba-95e3-4086-a5b0-22d4d5f1de8e" /> | <img width="230" alt="LerO Slate Hard Mode Tracing" src="https://github.com/user-attachments/assets/c196a4c0-a4d8-4ff8-bc44-e6f887eee814" /> | <img width="230" alt="LerO Slate Achievement Card" src="https://github.com/user-attachments/assets/555fb8a4-5c19-42ad-8ccf-0fbbebe22ffb" /> |
 
 
 
